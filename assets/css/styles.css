@@ -74,22 +74,6 @@ h1 {
   gap: 2px;
 }
 
-.center
-{
-  display: flex;
-  justify-content: center;
-}
-
-.btn-back {
-  display: flex;
-  align-items: center;
-  flex-direction: column;
-  padding: 6px 8px;
-  background: #2a2a3e;
-  border-radius: 12px;
-  width: 200px;
-}
-
 .toggle-label {
   font-weight: 500;
   font-size: 15px;
@@ -255,44 +239,22 @@ footer {
   outline: 1px solid #6dd5fa;
 }
 
-/* === Главный переключатель === */
-.master-toggle {
-  margin: 4px 0 8px;
-}
-
-.toggle-item.master {
-  background: #2a2a4a;
-  border: 1px solid #4a4a6a;
-}
-
-.toggle-item.master .toggle-label {
-  font-weight: 600;
-  color: #ffffff;
-}
-
-.toggle-item.master .toggle-desc {
-  color: #a0a0c0;
-}
-
-/* Остальные переключатели, когда они отключены (disabled) */
-.toggle-item.disabled {
-  opacity: 0.5;
-  pointer-events: none;
-}
-
 /* === Мастер-переключатель === */
 .master-toggle {
   margin-bottom: 6px;
 }
+
 .toggle-item.master {
   background: linear-gradient(135deg, #2a2a4a, #1e1e3a);
   border: 1px solid #4a4a6a;
 }
+
 .toggle-item.master .toggle-label {
   font-size: 16px;
   font-weight: 600;
   color: #ffffff;
 }
+
 .toggle-item.master .toggle-desc {
   color: #9999bb;
 }
@@ -343,11 +305,11 @@ footer {
 }
 
 .accordion-body.open {
-  max-height: 400px; /* достаточно для трёх переключателей */
+  max-height: 400px;
   padding: 8px 4px 0;
 }
 
-/* Стили для вложенных переключателей в шторке (небольшой отступ слева) */
+/* Стили для вложенных переключателей в шторке */
 .accordion-body .toggle-item {
   margin-bottom: 10px;
   background: #252538;

@@ -5,7 +5,7 @@ RemoveDIV/
 │
 ├── assets/                            # Статические ресурсы
 │   ├── css/
-│   │   └── style.css                  # Все стили сайта
+│   │   └── styles.css                  # Все стили сайта
 │   ├── js/
 │        ├── content.js   
 │   │   └── popup.js                  

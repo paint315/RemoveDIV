@@ -64,11 +64,16 @@ document.addEventListener('DOMContentLoaded', () => {
     accordionArrow.classList.toggle('open', isOpen);
   });
 
+  // ===== Функция обновления мастер-переключателя на основе трёх =====
+  function updateMasterFromChildren() {
+    const allOn = toggleDelete.checked && toggleBorder.checked && toggleImageButton.checked;
+    masterToggle.checked = allOn;
+  }
+
   // ===== Загрузка сохранённых настроек =====
   chrome.storage.local.get(
-    ['deleteEnabled', 'borderEnabled', 'imageButtonEnabled', 'language', 'masterEnabled'],
+    ['deleteEnabled', 'borderEnabled', 'imageButtonEnabled', 'language'],
     (result) => {
-      // Устанавливаем отдельные переключатели
       const del = result.deleteEnabled ?? false;
       const border = result.borderEnabled ?? false;
       const img = result.imageButtonEnabled ?? false;
@@ -76,11 +81,8 @@ document.addEventListener('DOMContentLoaded', () => {
       toggleBorder.checked = border;
       toggleImageButton.checked = img;
 
-      // Мастер-переключатель: включён, если все три включены
-      const master = result.masterEnabled ?? (del && border && img);
-      masterToggle.checked = master;
+      updateMasterFromChildren();
 
-      // Язык
       const savedLang = result.language || 'ru';
       const radio = document.querySelector(`input[name="lang"][value="${savedLang}"]`);
       if (radio) radio.checked = true;
@@ -91,18 +93,15 @@ document.addEventListener('DOMContentLoaded', () => {
   // ===== Мастер-переключатель =====
   masterToggle.addEventListener('change', () => {
     const enabled = masterToggle.checked;
-    // Сохраняем состояние мастер-переключателя
-    chrome.storage.local.set({ masterEnabled: enabled });
-
-    // Устанавливаем все три режима в соответствии с мастером
     toggleDelete.checked = enabled;
     toggleBorder.checked = enabled;
     toggleImageButton.checked = enabled;
 
-    // Сохраняем и отправляем сообщения для каждого режима
-    chrome.storage.local.set({ deleteEnabled: enabled });
-    chrome.storage.local.set({ borderEnabled: enabled });
-    chrome.storage.local.set({ imageButtonEnabled: enabled });
+    chrome.storage.local.set({
+      deleteEnabled: enabled,
+      borderEnabled: enabled,
+      imageButtonEnabled: enabled
+    });
 
     sendMessageToActiveTab({ action: 'toggleDelete', enabled });
     sendMessageToActiveTab({ action: 'toggleBorder', enabled });
@@ -110,31 +109,25 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // ===== Обработчики отдельных переключателей =====
-  function updateMasterState() {
-    const allOn = toggleDelete.checked && toggleBorder.checked && toggleImageButton.checked;
-    masterToggle.checked = allOn;
-    chrome.storage.local.set({ masterEnabled: allOn });
-  }
-
   toggleDelete.addEventListener('change', () => {
     const enabled = toggleDelete.checked;
     chrome.storage.local.set({ deleteEnabled: enabled });
     sendMessageToActiveTab({ action: 'toggleDelete', enabled });
-    updateMasterState();
+    updateMasterFromChildren();
   });
 
   toggleBorder.addEventListener('change', () => {
     const enabled = toggleBorder.checked;
     chrome.storage.local.set({ borderEnabled: enabled });
     sendMessageToActiveTab({ action: 'toggleBorder', enabled });
-    updateMasterState();
+    updateMasterFromChildren();
   });
 
   toggleImageButton.addEventListener('change', () => {
     const enabled = toggleImageButton.checked;
     chrome.storage.local.set({ imageButtonEnabled: enabled });
     sendMessageToActiveTab({ action: 'toggleImageButton', enabled });
-    updateMasterState();
+    updateMasterFromChildren();
   });
 
   // ===== Кнопки undo/redo =====

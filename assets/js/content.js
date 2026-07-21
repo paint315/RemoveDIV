@@ -31,11 +31,14 @@ function removeWithAnimation(element) {
   const parent = element.parentNode;
   const nextSibling = element.nextSibling;
 
+  // Очищаем будущую историю, если мы не в конце
   if (historyIndex < history.length - 1) {
     history.splice(historyIndex + 1);
   }
   history.push({ element, parent, nextSibling });
-  if (history.length > MAX_HISTORY) history.shift();
+  if (history.length > MAX_HISTORY) {
+    history.shift();
+  }
   historyIndex = history.length - 1;
 
   element.classList.add('div-manager-fade-out');
@@ -48,17 +51,17 @@ function removeWithAnimation(element) {
 function undoDelete() {
   if (historyIndex < 0) return;
   const entry = history[historyIndex];
-  if (entry && entry.parent) {
-    if (entry.nextSibling) {
+  if (entry && entry.parent && entry.parent.isConnected) {
+    if (entry.nextSibling && entry.nextSibling.isConnected) {
       entry.parent.insertBefore(entry.element, entry.nextSibling);
     } else {
       entry.parent.appendChild(entry.element);
     }
-    entry.element.classList.remove('div-manager-fade-out');
+    entry.element.classList.remove('div-manager-fade-out', 'div-manager-border', 'div-manager-border-imgbtn');
     entry.element.style.outline = '';
-    entry.element.classList.remove('div-manager-border');
     historyIndex--;
   } else {
+    // Если родитель уже не в DOM, удаляем запись из истории
     history.splice(historyIndex, 1);
     historyIndex--;
   }
@@ -125,45 +128,32 @@ document.addEventListener('click', function(event) {
 
   const target = event.target;
 
-  // ---- 1. БЛОКИРОВКА СКРИПТОВ (всегда, если включён хотя бы один режим) ----
-  const interactive = target.closest('a, input:not([type="button"]):not([type="submit"]):not([type="reset"]), select, textarea, [onclick]');
-  if (interactive) {
-    event.preventDefault();
-    event.stopPropagation();
-    console.log('🚫 Блокировка скрипта на:', interactive.tagName);
-    // НЕ ВОЗВРАЩАЕМСЯ, чтобы дать возможность удалить элемент, если нужно
-  }
-
-  // ---- 2. УДАЛЕНИЕ ИЗОБРАЖЕНИЙ, КНОПОК, ВИДЕО, ССЫЛОК (если включён режим) ----
+  // ---- 1. УДАЛЕНИЕ ИЗОБРАЖЕНИЙ, КНОПОК, ВИДЕО, ССЫЛОК (если включён режим) ----
   if (imageButtonEnabled) {
     const imgBtnVideoLink = target.closest('img, button, video, a, input[type="button"], input[type="submit"], input[type="reset"]');
     if (imgBtnVideoLink) {
-      removeWithAnimation(imgBtnVideoLink);
       event.preventDefault();
       event.stopPropagation();
+      removeWithAnimation(imgBtnVideoLink);
       console.log('🗑 Удаление картинки/кнопки/видео/ссылки');
       return;
     }
   }
 
-  // ---- 3. УДАЛЕНИЕ DIV (если включён режим) ----
+  // ---- 2. УДАЛЕНИЕ DIV (если включён режим) ----
   if (deleteEnabled) {
     const div = target.closest('div');
     if (div) {
-      // Не удаляем div, если клик был по интерактивному элементу внутри (например, ссылке, кнопке)
-      // Но если интерактивный элемент уже был удалён на шаге 2, то div может быть удалён.
-      // Проверяем, не является ли сам клик по интерактивному элементу внутри div
-      // Если интерактивный элемент был обработан на шаге 2, то мы уже вернулись, поэтому здесь div не удалится.
-      // Однако если imageButtonEnabled выключен, то ссылка не была удалена, и мы должны пропустить удаление div.
-      // Поэтому проверяем, есть ли под мышкой интерактивный элемент, и если он не был удалён, то пропускаем удаление div.
+      // Проверяем, не кликнули ли по интерактивному элементу внутри div,
+      // который не был обработан на предыдущем шаге.
       const innerInteractive = target.closest('a, input, select, textarea, button, img, video, [onclick]');
       if (innerInteractive) {
-        // Если внутри div есть интерактивный элемент, не удаляем div
+        // Если внутри есть интерактивный элемент — не удаляем div и не блокируем
         return;
       }
-      removeWithAnimation(div);
       event.preventDefault();
       event.stopPropagation();
+      removeWithAnimation(div);
       console.log('🗑 Удаление div');
     }
   }
