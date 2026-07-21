@@ -1,0 +1,28 @@
+{
+  "manifest_version": 3,
+  "name": "Div Manager",
+  "short_name": "Div Manager",
+  "icons": {
+    "16": "assets/images/icon16.png",
+    "48": "assets/images/icon48.png",
+    "128": "assets/images/icon128.png"
+  },
+  "version": "2.0",
+  "description": "Управление div-контейнерами: удаление и отображение границ",
+  "permissions": ["storage", "activeTab"],
+  "action": {
+  "default_popup": "popup.html",
+  "default_icon": {
+    "16": "assets/images/icon16.png",
+    "48": "assets/images/icon48.png",
+    "128": "assets/images/icon128.png"
+  }
+},
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["assets/js/content.js"],
+      "run_at": "document_end"
+    }
+  ]
+}

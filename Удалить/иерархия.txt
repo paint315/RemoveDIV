@@ -1,0 +1,15 @@
+RemoveDIV/
+│
+├── popup.html                         # Главная страница
+├── manifest.json                      # мета-информация о расширении	
+│
+├── assets/                            # Статические ресурсы
+│   ├── css/
+│   │   └── style.css                  # Все стили сайта
+│   ├── js/
+│        ├── content.js   
+│   │   └── popup.js                  
+│   └── images/                        # Изображения
+│       ├── icon16.png                  # иконка 16x16
+│       ├── icon48.png                 # иконка 48x48
+│       └── icon128.png                 # иконка 128x128
